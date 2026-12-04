@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+python-multipart
+jinja2
+ultralytics==8.4.166
+opencv-python
+pillow

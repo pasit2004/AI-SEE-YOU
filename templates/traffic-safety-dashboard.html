@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traffic AI Dashboard</title>
+
+  <style>
+    :root {
+      --bg: #0b1728;
+      --panel: #14253a;
+      --panel-light: #1d334b;
+      --text: #f4f8fc;
+      --muted: #a9bdd1;
+      --primary: #55dbc8;
+      --yellow: #f5bd67;
+      --danger: #ff7185;
+      --success: #64e29b;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top right, #173b52 0, transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: Arial, "Noto Sans Thai", sans-serif;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1180px, 92%);
+      margin: auto;
+    }
+
+    header {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      color: var(--primary);
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 46px);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+      padding: 34px 0 24px;
+    }
+
+    .hero-content,
+    .upload-panel,
+    .panel {
+      background: rgba(20, 37, 58, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .kicker {
+      color: var(--primary);
+      font-size: 13px;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      font-weight: bold;
+    }
+
+    .hero-content p {
+      color: #c9d7e5;
+      line-height: 1.8;
+      margin-bottom: 22px;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 12px;
+      color: var(--muted);
+    }
+
+    .feature-list div {
+      padding: 12px 15px;
+      background: rgba(255, 255, 255, 0.045);
+      border-radius: 12px;
+    }
+
+    .upload-panel h2,
+    .panel h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .panel-description {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .drop-zone {
+      border: 2px dashed #3a7890;
+      border-radius: 18px;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      transition: 0.2s;
+      cursor: pointer;
+      background: rgba(85, 219, 200, 0.04);
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: var(--primary);
+      background: rgba(85, 219, 200, 0.1);
+    }
+
+    .upload-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    .drop-zone strong {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .drop-zone span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary-button {
+      flex: 1;
+      background: var(--primary);
+      color: #09202b;
+    }
+
+    .secondary-button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .file-info {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      word-break: break-word;
+    }
+
+    .preview {
+      display: none;
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin-top: 14px;
+      background: #07101c;
+    }
+
+    .status {
+      min-height: 24px;
+      margin-top: 14px;
+      color: var(--yellow);
+      font-size: 14px;
+    }
+
+    .dashboard-section {
+      padding: 25px 0;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .section-title h2 {
+      font-size: 27px;
+    }
+
+    .badge {
+      background: rgba(245, 189, 103, 0.13);
+      color: var(--yellow);
+      border: 1px solid rgba(245, 189, 103, 0.3);
+      border-radius: 30px;
+      padding: 7px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      min-height: 125px;
+    }
+
+    .metric-card .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .metric-card .value {
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .metric-card .unit {
+      color: var(--muted);
+      font-size: 13px;
+      margin-left: 4px;
+    }
+
+    .success {
+      color: var(--success);
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    .warning {
+      color: var(--yellow);
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+
+    .chart-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .chart-card h3 {
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .bar-item {
+      margin: 15px 0;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .bar-track {
+      height: 11px;
+      background: #0b1728;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--primary), #3d99d8);
+      transition: width 0.8s ease;
+    }
+
+    .helmet-chart {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+      min-height: 220px;
+    }
+
+    .donut {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--success) 0 64%,
+        var(--danger) 64% 100%
+      );
+      display: grid;
+      place-items: center;
+    }
+
+    .donut::after {
+      content: "";
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: var(--panel);
+    }
+
+    .legend {
+      display: grid;
+      gap: 15px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot.green {
+      background: var(--success);
+    }
+
+    .dot.red {
+      background: var(--danger);
+    }
+
+    .vehicle-types {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .vehicle-tag {
+      border: 1px solid rgba(85, 219, 200, 0.3);
+      color: #bceee7;
+      background: rgba(85, 219, 200, 0.08);
+      border-radius: 30px;
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+
+    .models {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .model-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .model-card h3 {
+      color: var(--primary);
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .model-card p {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 35px;
+    }
+
+    .metrics-reference {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .reference-box {
+      background: rgba(85, 219, 200, 0.08);
+      border: 1px solid rgba(85, 219, 200, 0.22);
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .reference-box small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .reference-box strong {
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .charts,
+      .details {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .models {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero-content,
+      .upload-panel,
+      .panel {
+        padding: 20px;
+      }
+
+      .metrics,
+      .models,
+      .metrics-reference {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row {
+        flex-direction: column;
+      }
+
+      .section-title {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .helmet-chart {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">TRAFFIC / AI MONITOR</div>
+
+      <h1>
+        ระบบวิเคราะห์ความปลอดภัยทางการจราจร<br />
+        และยานพาหนะด้วยปัญญาประดิษฐ์
+      </h1>
+
+      <p class="subtitle">
+        AI-Based Traffic Safety Monitoring and Vehicle Analysis System
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="kicker">AI-BASED TRAFFIC SAFETY</div>
+
+        <p>
+          ระบบต้นแบบสำหรับวิเคราะห์ข้อมูลภาพและวิดีโอ
+          ตรวจจับยานพาหนะ นับจำนวนรถ ประเมินความหนาแน่นของการจราจร
+          และตรวจสอบการสวมหมวกนิรภัยผ่าน Web Dashboard
+        </p>
+
+        <div class="feature-list">
+          <div>ตรวจจับและจำแนกยานพาหนะ</div>
+          <div>นับจำนวนยานพาหนะตามประเภท</div>
+          <div>วิเคราะห์ระดับความหนาแน่นของการจราจร</div>
+          <div>ตรวจหมวกนิรภัยของผู้ขับขี่รถจักรยานยนต์ (สวมหมวก / ไม่สวมหมวก / ตรวจไม่ได้)</div>
+        </div>
+      </div>
+
+      <div class="upload-panel">
+        <h2>อัปโหลดข้อมูลเพื่อทดลอง</h2>
+
+        <p class="panel-description">
+          รองรับไฟล์ภาพ (JPG, PNG, WebP) และวิดีโอ (MP4, AVI, MOV, MKV)
+        </p>
+
+        <label class="drop-zone" id="dropZone" for="fileInput">
+          <div class="upload-icon">📤</div>
+          <strong>วางไฟล์ที่นี่ หรือเลือกไฟล์จากอุปกรณ์</strong>
+          <span>รองรับ JPG, PNG, WebP และ MP4, AVI, MOV</span>
+        </label>
+
+        <input
+          id="fileInput"
+          type="file"
+          accept="image/*,video/*"
+        />
+
+        <div id="fileInfo" class="file-info"></div>
+
+        <img id="imagePreview" class="preview" alt="ตัวอย่างรูปภาพ" />
+        <video id="videoPreview" class="preview" controls></video>
+
+        <div class="button-row">
+          <button id="analyzeButton" class="primary-button" disabled>
+            วิเคราะห์ข้อมูล
+          </button>
+
+          <button id="clearButton" class="secondary-button">
+            ล้างไฟล์
+          </button>
+        </div>
+
+        <div id="status" class="status">
+          กรุณาเลือกไฟล์ก่อนเริ่มวิเคราะห์
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="section-title">
+        <div>
+          <div class="kicker">ANALYSIS OVERVIEW</div>
+          <h2>ภาพรวมผลการวิเคราะห์</h2>
+        </div>
+
+        <div class="badge">● LIVE API RESULT</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="label">ยานพาหนะทั้งหมด</div>
+          <div class="value" id="totalVehicles">0</div>
+          <span class="unit">คัน</span>
+        </div>
+
+        <div class="metric-card">
+          <div class="label">ความหนาแน่นการจราจร</div>
+          <div class="value warning" id="trafficDensity">-</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="label">หมวกนิรภัย · สวมหมวก</div>
+          <div class="value success" id="correctHelmet">0</div>
+          <span class="unit">คน</span>
+        </div>
+
+        <div class="metric-card">
+          <div class="label">หมวกนิรภัย · ไม่สวมหมวก</div>
+          <div class="value danger" id="incorrectHelmet">0</div>
+          <span class="unit">คน</span>
+        </div>
+
+        <div class="metric-card">
+          <div class="label">รถจักรยานยนต์ · ตรวจศีรษะไม่ได้ (unknown)</div>
+          <div class="value" id="helmetUnknown">0</div>
+          <span class="unit">คัน</span>
+        </div>
+
+        <div class="metric-card">
+          <div class="label">ประเภทที่ตรวจพบ</div>
+          <div class="value" id="vehicleTypeCount">0</div>
+          <span class="unit">ประเภท</span>
+        </div>
+      </div>
+
+      <p class="panel-description" id="mediaNote" style="margin-bottom:14px;"></p>
+
+      <div class="charts">
+        <div class="chart-card">
+          <h3>จำนวนยานพาหนะตามประเภท</h3>
+          <div id="vehicleBars"></div>
+        </div>
+
+        <div class="chart-card">
+          <h3>สัดส่วนการสวมหมวกนิรภัย</h3>
+
+          <div class="helmet-chart">
+            <div class="donut"></div>
+
+            <div class="legend">
+              <div class="legend-item">
+                <span class="dot green"></span>
+                สวมหมวก: <strong id="correctPercent">0%</strong>
+              </div>
+
+              <div class="legend-item">
+                <span class="dot red"></span>
+                ไม่สวมหมวก: <strong id="incorrectPercent">0%</strong>
+              </div>
+            </div>
+          </div>
+          <p class="panel-description" id="helmetNote" style="margin-top:12px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="panel">
+        <h2>ประเภทยานพาหนะที่ตรวจพบ</h2>
+
+        <p class="panel-description">
+          อ้างอิงประเภทจากชุดข้อมูล BMD-45
+        </p>
+
+        <div id="vehicleTypes" class="vehicle-types"></div>
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="kicker">SYSTEM ARCHITECTURE</div>
+      <h2 style="margin-bottom: 18px;">โมเดลที่ใช้และองค์ประกอบระบบ</h2>
+
+      <div class="models">
+        <div class="model-card">
+          <h3>Model A</h3>
+          <p>
+            Helmet Detection (YOLO-World Fine-tuned)<br />
+            ตรวจศีรษะ สวมหมวก / ไม่สวมหมวก ในภาพครอปของรถจักรยานยนต์
+          </p>
+        </div>
+
+        <div class="model-card">
+          <h3>Model B</h3>
+          <p>
+            Vehicle Detection & Classification<br />
+            YOLO-World Fine-tuned (BMD-45, 13 คลาส)
+          </p>
+        </div>
+
+        <div class="model-card">
+          <h3>Application Layer</h3>
+          <p>
+            รวมผลตรวจจับ นับรถ และจัดระดับความหนาแน่นของการจราจร
+          </p>
+        </div>
+
+        <div class="model-card">
+          <h3>Web Dashboard</h3>
+          <p>
+            แสดงผลสถิติ กราฟ และผลการวิเคราะห์ในหน้าเดียว
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="details">
+        <div class="panel">
+          <h2>ข้อมูลอ้างอิงโครงการ</h2>
+
+          <p class="panel-description">
+            งานตรวจจับยานพาหนะใช้ YOLO-World ที่ Fine-tune จากชุดข้อมูล BMD-45
+            ซึ่งมี 13 vehicle classes ได้แก่ Hatchback, Sedan, SUV, MUV,
+            Bus, Truck, Three-wheeler, Two-wheeler, LCV, Mini-bus,
+            Tempo-traveller, Bicycle และ Van
+          </p>
+
+          <p class="panel-description">
+            งานตรวจหมวกนิรภัยใช้ YOLO-World ที่ Fine-tune จากชุดข้อมูล
+            Helmet Detection (Roboflow, CC BY 4.0) 2 คลาส: With Helmet / Without Helmet
+            ระดับศีรษะ
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>ผลการทดลอง · โมเดลหมวก · Test Set (76 ภาพ)</h2>
+          <div class="metrics-reference">
+            <div class="reference-box"><small>mAP50 (All)</small><strong>0.748</strong></div>
+            <div class="reference-box"><small>mAP50-95 (All)</small><strong>0.433</strong></div>
+            <div class="reference-box"><small>mAP50 · With Helmet</small><strong>0.798</strong></div>
+            <div class="reference-box"><small>mAP50 · Without Helmet</small><strong>0.698</strong></div>
+          </div>
+          <p class="panel-description" style="margin-top:12px;">
+            รัน seed 42 ครั้งเดียว ภาพ Test เป็นภาพระยะใกล้จากชุดข้อมูลอินเดีย
+            จึงใช้อ้างความสามารถบนภาพถนนไทยมุมกว้างไม่ได้ (ศีรษะเล็กจะแสดงเป็น "ตรวจไม่ได้")
+            ผลของโมเดลตรวจรถอยู่ระหว่างประเมินซ้ำ
+          </p>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    AI-Based Traffic Safety Monitoring and Vehicle Analysis System · Prototype Dashboard
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const dropZone = document.getElementById("dropZone");
+    const fileInfo = document.getElementById("fileInfo");
+    const imagePreview = document.getElementById("imagePreview");
+    const videoPreview = document.getElementById("videoPreview");
+    const analyzeButton = document.getElementById("analyzeButton");
+    const clearButton = document.getElementById("clearButton");
+    const statusText = document.getElementById("status");
+
+    let selectedFile = null;
+    let previewUrl = null;
+
+    function isVideoFile(file) {
+      return (
+        file.type.startsWith("video/") ||
+        /\.(mp4|avi|mov|mkv|webm)$/i.test(file.name)
+      );
+    }
+
+    function isImageFile(file) {
+      return (
+        file.type.startsWith("image/") ||
+        /\.(jpg|jpeg|png|webp)$/i.test(file.name)
+      );
+    }
+
+    function showFilePreview(file) {
+      selectedFile = file;
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      previewUrl = URL.createObjectURL(file);
+
+      fileInfo.style.display = "block";
+      fileInfo.textContent =
+        `ไฟล์ที่เลือก: ${file.name} (${formatFileSize(file.size)})`;
+
+      imagePreview.style.display = "none";
+      videoPreview.style.display = "none";
+      imagePreview.src = "";
+      videoPreview.src = "";
+
+      if (isVideoFile(file)) {
+        videoPreview.src = previewUrl;
+        videoPreview.style.display = "block";
+        statusText.textContent = "พร้อมส่งวิดีโอไปวิเคราะห์";
+      } else {
+        imagePreview.src = previewUrl;
+        imagePreview.style.display = "block";
+        statusText.textContent = "พร้อมส่งภาพไปวิเคราะห์";
+      }
+
+      analyzeButton.disabled = false;
+      statusText.style.color = "var(--yellow)";
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(1)} KB`;
+      }
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+
+      if (!isImageFile(file) && !isVideoFile(file)) {
+        alert("ไฟล์ไม่รองรับ กรุณาเลือกไฟล์ภาพหรือวิดีโอ");
+        return;
+      }
+
+      showFilePreview(file);
+    }
+
+    fileInput.addEventListener("change", function () {
+      handleFile(this.files[0]);
+    });
+
+    dropZone.addEventListener("dragover", function (event) {
+      event.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+
+    dropZone.addEventListener("dragleave", function () {
+      dropZone.classList.remove("dragover");
+    });
+
+    dropZone.addEventListener("drop", function (event) {
+      event.preventDefault();
+      dropZone.classList.remove("dragover");
+      handleFile(event.dataTransfer.files[0]);
+    });
+
+    analyzeButton.addEventListener("click", async function () {
+      if (!selectedFile) {
+        alert("กรุณาเลือกไฟล์ก่อนวิเคราะห์");
+        return;
+      }
+
+      const isVid = isVideoFile(selectedFile);
+      analyzeButton.disabled = true;
+      statusText.textContent = isVid
+        ? "กำลังประมวลผลวิดีโอ อาจใช้เวลาสักครู่..."
+        : "กำลังส่งภาพไปวิเคราะห์...";
+      statusText.style.color = "var(--yellow)";
+
+      try {
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+
+        const response = await fetch("/api/predict", {
+          method: "POST",
+          body: formData
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.detail || "ไม่สามารถวิเคราะห์ข้อมูลได้");
+        }
+
+        renderDashboard(result);
+        statusText.textContent = isVid
+          ? "วิเคราะห์วิดีโอเสร็จแล้ว"
+          : "วิเคราะห์ภาพเสร็จแล้ว";
+        statusText.style.color = "var(--success)";
+      } catch (error) {
+        statusText.textContent = `วิเคราะห์ไม่สำเร็จ: ${error.message}`;
+        statusText.style.color = "var(--danger)";
+      } finally {
+        analyzeButton.disabled = !selectedFile;
+      }
+    });
+
+    clearButton.addEventListener("click", function () {
+      selectedFile = null;
+      fileInput.value = "";
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+      fileInfo.style.display = "none";
+      imagePreview.style.display = "none";
+      videoPreview.style.display = "none";
+      imagePreview.src = "";
+      videoPreview.src = "";
+      analyzeButton.disabled = true;
+
+      statusText.textContent = "กรุณาเลือกไฟล์ก่อนเริ่มวิเคราะห์";
+      statusText.style.color = "var(--yellow)";
+
+      resetDashboard();
+    });
+
+    function renderDashboard(result) {
+      const summary = result.summary || {};
+      const breakdown = result.detected_breakdown || [];
+      const ratio = result.helmet_ratio || {};
+
+      document.getElementById("totalVehicles").textContent =
+        summary.total_vehicles ?? 0;
+
+      document.getElementById("trafficDensity").textContent =
+        ({ Low: "ต่ำ", Medium: "ปานกลาง", High: "สูง" }[summary.traffic_density]
+          || summary.traffic_density
+          || "-");
+
+      document.getElementById("correctHelmet").textContent =
+        summary.helmet_correct ?? 0;
+
+      document.getElementById("incorrectHelmet").textContent =
+        summary.helmet_incorrect ?? 0;
+
+      document.getElementById("vehicleTypeCount").textContent =
+        summary.vehicle_types_count ?? breakdown.length;
+
+      document.getElementById("helmetUnknown").textContent =
+        summary.helmet_unknown ?? 0;
+
+      const checked = (summary.helmet_correct ?? 0) + (summary.helmet_incorrect ?? 0);
+      const motos = summary.motorcycles_total ?? 0;
+      const unknown = summary.helmet_unknown ?? 0;
+      let note = `คำนวณสัดส่วนจากรถจักรยานยนต์ที่ตรวจพบศีรษะเท่านั้น (${checked} จาก ${motos} คัน) ` +
+                 `ที่เหลือ ${unknown} คัน ตรวจไม่ได้ (unknown)`;
+      if (motos > 0 && checked === 0) {
+        note = "ตรวจศีรษะไม่ได้ในภาพนี้ (ศีรษะเล็กหรือไม่ชัด) ไม่ได้หมายความว่าทุกคนสวมหมวก";
+      } else if (motos === 0) {
+        note = "ไม่พบรถจักรยานยนต์ จึงไม่ได้ตรวจหมวก";
+      }
+      document.getElementById("helmetNote").textContent = note;
+      document.getElementById("mediaNote").textContent =
+        result.media_type === "video"
+          ? `ผลจากวิดีโอ: ตัวเลขเป็นค่าเฉลี่ยต่อเฟรมจาก ${summary.processed_frames ?? "-"} เฟรมที่สุ่ม ไม่ใช่การนับรถไม่ซ้ำ`
+          : "ผลจากภาพนิ่ง: ความหนาแน่นประเมินจากจำนวนรถที่ตรวจพบ (เกณฑ์ >10 = ปานกลาง, >20 = สูง เป็นค่าประมาณ ยังไม่ผ่านการ Calibrate)";
+
+      const correctPercent = Number(ratio.correct_percent) || 0;
+      const incorrectPercent = Number(ratio.incorrect_percent) || 0;
+
+      document.getElementById("correctPercent").textContent =
+        `${correctPercent}%`;
+
+      document.getElementById("incorrectPercent").textContent =
+        `${incorrectPercent}%`;
+
+      document.querySelector(".donut").style.background =
+        correctPercent + incorrectPercent === 0
+          ? "conic-gradient(var(--muted) 0 100%)"
+          : `conic-gradient(
+              var(--success) 0 ${correctPercent}%,
+              var(--danger) ${correctPercent}% 100%
+            )`;
+
+      renderVehicleBars(breakdown);
+      renderVehicleTypes(breakdown.map(item => item.type));
+    }
+
+    function renderVehicleBars(breakdown) {
+      const container = document.getElementById("vehicleBars");
+      container.innerHTML = "";
+
+      if (!breakdown.length) {
+        container.innerHTML = '<p class="panel-description">ไม่พบยานพาหนะ</p>';
+        return;
+      }
+
+      const maxValue = Math.max(...breakdown.map(item => item.count));
+
+      breakdown.forEach(({ type, count }) => {
+        const percentage = (count / maxValue) * 100;
+
+        const item = document.createElement("div");
+        item.className = "bar-item";
+
+        const label = document.createElement("div");
+        label.className = "bar-label";
+        const name = document.createElement("span");
+        name.textContent = type;
+        const value = document.createElement("strong");
+        value.textContent = `${count} คัน`;
+        label.append(name, value);
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.width = `${percentage}%`;
+        track.appendChild(bar);
+        item.append(label, track);
+
+        container.appendChild(item);
+      });
+    }
+
+    function renderVehicleTypes(types) {
+      const container = document.getElementById("vehicleTypes");
+      container.innerHTML = "";
+
+      types.forEach(type => {
+        const tag = document.createElement("span");
+        tag.className = "vehicle-tag";
+        tag.textContent = type;
+        container.appendChild(tag);
+      });
+    }
+
+    function resetDashboard() {
+      document.getElementById("totalVehicles").textContent = "0";
+      document.getElementById("trafficDensity").textContent = "-";
+      document.getElementById("correctHelmet").textContent = "0";
+      document.getElementById("incorrectHelmet").textContent = "0";
+      document.getElementById("vehicleTypeCount").textContent = "0";
+      document.getElementById("helmetUnknown").textContent = "0";
+      document.getElementById("helmetNote").textContent = "";
+      document.getElementById("mediaNote").textContent = "";
+      document.getElementById("correctPercent").textContent = "0%";
+      document.getElementById("incorrectPercent").textContent = "0%";
+
+      document.querySelector(".donut").style.background =
+        "conic-gradient(var(--muted) 0 100%)";
+
+      document.getElementById("vehicleBars").innerHTML =
+        '<p class="panel-description">ยังไม่มีผลการวิเคราะห์</p>';
+
+      document.getElementById("vehicleTypes").innerHTML =
+        '<p class="panel-description">ยังไม่มีข้อมูล</p>';
+    }
+
+    resetDashboard();
+  </script>
+</body>
+</html>
